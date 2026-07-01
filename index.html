@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Random Fun Facts</title>
+  <style>
+    :root{
+      --bg: linear-gradient(135deg,#0f172a 0%, #071033 100%);
+      --card: rgba(255,255,255,0.06);
+      --accent: #7c3aed;
+      --glass: rgba(255,255,255,0.04);
+      --text: #e6eef8;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+      background:var(--bg);
+      color:var(--text);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+    .card{
+      width:min(820px,96%);
+      background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      border-radius:14px;
+      padding:28px;
+      box-shadow: 0 10px 30px rgba(2,6,23,0.6), inset 0 1px 0 rgba(255,255,255,0.02);
+      backdrop-filter: blur(6px);
+    }
+    header{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      margin-bottom:18px;
+    }
+    .logo{
+      height:56px;
+      width:56px;
+      border-radius:10px;
+      background:linear-gradient(135deg,var(--accent),#06b6d4);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:700;
+      color:white;
+      font-size:20px;
+      box-shadow: 0 6px 18px rgba(124,58,237,0.25);
+    }
+    h1{font-size:20px;margin:0}
+    p.lead{margin:4px 0 0 0; color: #bcd3ff; font-size:13px}
+    .fact-wrap{
+      margin-top:10px;
+      display:grid;
+      grid-template-columns: 1fr auto;
+      gap:18px;
+      align-items:start;
+    }
+    .fact{
+      background:var(--card);
+      border-radius:10px;
+      padding:28px;
+      min-height:120px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      font-size:20px;
+      line-height:1.35;
+      position:relative;
+      transition: transform .28s ease, opacity .28s ease;
+    }
+    .fact.fade-out{opacity:0; transform: translateY(8px) scale(.995);}
+    .controls{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      align-items:center;
+    }
+    button{
+      appearance:none;
+      border:0;
+      background:linear-gradient(180deg,#111827,#0b1220);
+      color:var(--text);
+      padding:10px 14px;
+      border-radius:10px;
+      cursor:pointer;
+      font-weight:600;
+      box-shadow: 0 6px 16px rgba(2,6,23,0.45);
+    }
+    .primary{
+      background:linear-gradient(180deg,var(--accent),#4f46e5);
+      color:white;
+      padding:12px 18px;
+      font-size:15px;
+    }
+    .small{
+      padding:8px 10px;
+      font-size:13px;
+      background:var(--glass);
+      color:#dbeafe;
+    }
+    .meta{
+      margin-top:14px;
+      display:flex;
+      gap:8px;
+      align-items:center;
+      justify-content:center;
+      color:#9fb7ff;
+      font-size:13px;
+    }
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    footer{margin-top:18px;text-align:center;color:#9fb7ff; font-size:13px}
+    .copied{color:#86efac}
+    @media (max-width:640px){
+      .fact-wrap{grid-template-columns: 1fr; gap:12px}
+      .controls{flex-direction:row}
+    }
+  </style>
+</head>
+<body>
+  <main class="card" role="main">
+    <header>
+      <div class="logo" aria-hidden="true">😄</div>
+      <div>
+        <h1>Random Fun Facts</h1>
+        <p class="lead">Click the button or press space to reveal a new fact. Facts are brief, surprising, and shareable.</p>
+      </div>
+    </header>
+
+    <section class="fact-wrap" aria-labelledby="fact-heading">
+      <h2 id="fact-heading" class="sr-only">Fun Fact</h2>
+      <div id="fact" class="fact" aria-live="polite">Loading a fun fact…</div>
+
+      <div class="controls" aria-hidden="false">
+        <button id="newFact" class="primary" title="Show a new fact">New fact</button>
+        <button id="copyFact" class="small" title="Copy the fact to clipboard">Copy</button>
+        <button id="shareFact" class="small" title="Share the fact if supported">Share</button>
+      </div>
+    </section>
+
+    <div class="meta" aria-hidden="true">
+      <span id="count">0 / 0</span>
+      <span>•</span>
+      <span id="last">Last shown: —</span>
+    </div>
+
+    <footer>
+      Tip: Press Space to get a new fact. You can edit the list inside the HTML to add your own facts.
+    </footer>
+  </main>
+
+  <script>
+    (function(){
+      const facts = [
+        "Honey never spoils — archaeologists have found edible honey in ancient Egyptian tombs over 3,000 years old.",
+        "Bananas are berries, but strawberries are not.",
+        "Octopuses have three hearts and blue blood.",
+        "A single strand of spaghetti is called a \"spaghetto.\"",
+        "There are more possible iterations of a game of chess than there are atoms in the observable universe.",
+        "Wombat poop is cube-shaped.",
+        "Cleopatra lived closer in time to the moon landing than to the building of the Great Pyramid of Giza.",
+        "Cows have best friends and get stressed when separated from them.",
+        "A day on Venus is longer than a year on Venus.",
+        "Sea otters hold hands while sleeping so they don't drift apart.",
+        "Hot water can freeze faster than cold water under certain conditions (the Mpemba effect).",
+        "A group of flamingos is called a \"flamboyance.\"",
+        "The Eiffel Tower can be 15 cm taller during hot days due to thermal expansion.",
+        "Sloths can hold their breath longer than dolphins — up to 40 minutes.",
+        "You can start a fire with ice shaped into a lens (clear ice required).",
+        "There are trees that can live for thousands of years; the oldest known is over 5,000 years old.",
+        "Sharks existed before trees — sharks have been around for about 400 million years.",
+        "The inventor of the Pringles can is buried in one.",
+        "A bolt of lightning contains enough energy to toast 100,000 slices of bread.",
+        "A day on Earth used to be about 22 hours long around 1.4 billion years ago.",
+        "Some turtles can breathe through their butts (cloacal respiration).",
+        "Honeybees can recognize human faces.",
+        "An individual strand of DNA, if stretched out, could be as long as a person's height multiplied many times over.",
+        "The shortest war in history lasted 38–45 minutes (between Britain and Zanzibar, 1896)."
+      ];
+
+      const factEl = document.getElementById('fact');
+      const newBtn = document.getElementById('newFact');
+      const copyBtn = document.getElementById('copyFact');
+      const shareBtn = document.getElementById('shareFact');
+      const countEl = document.getElementById('count');
+      const lastEl = document.getElementById('last');
+
+      let lastIndex = -1;
+      let shown = 0;
+
+      function pickIndex(){
+        if(facts.length === 0) return -1;
+        if(facts.length === 1) return 0;
+        // Try to avoid immediate repeat
+        let idx;
+        do {
+          idx = Math.floor(Math.random() * facts.length);
+        } while (idx === lastIndex);
+        return idx;
+      }
+
+      function showFact(idx){
+        if(idx < 0) return;
+        const text = facts[idx];
+        // animate fade
+        factEl.classList.add('fade-out');
+        setTimeout(() => {
+          factEl.textContent = text;
+          factEl.classList.remove('fade-out');
+        }, 220);
+
+        lastIndex = idx;
+        shown++;
+        countEl.textContent = `${shown} / ${facts.length}`;
+        lastEl.textContent = `Last shown: ${new Date().toLocaleTimeString()}`;
+      }
+
+      function showRandom(){
+        const idx = pickIndex();
+        if(idx === -1) return;
+        showFact(idx);
+      }
+
+      newBtn.addEventListener('click', showRandom);
+      // spacebar support
+      window.addEventListener('keydown', (e) => {
+        if(e.code === 'Space' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA'){
+          e.preventDefault();
+          showRandom();
+        }
+      });
+
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(factEl.textContent || '');
+          copyBtn.textContent = 'Copied!';
+          copyBtn.classList.add('copied');
+          setTimeout(()=>{ copyBtn.textContent = 'Copy'; copyBtn.classList.remove('copied'); }, 1500);
+        } catch (err) {
+          // fallback
+          alert('Copy not supported in this browser. You can select the text and copy manually.');
+        }
+      });
+
+      shareBtn.addEventListener('click', async () => {
+        const text = factEl.textContent || '';
+        if(navigator.share){
+          try {
+            await navigator.share({ title: 'Fun Fact', text });
+          } catch (err) {
+            // user cancelled or share failed
+          }
+          return;
+        }
+        // fallback: open mailto
+        const subject = encodeURIComponent('Fun Fact');
+        const body = encodeURIComponent(text + '\n\n— sent from Random Fun Facts');
+        window.location.href = `mailto:?subject=${subject}&body=${body}`;
+      });
+
+      // initial fact
+      (function init(){
+        countEl.textContent = `0 / ${facts.length}`;
+        showRandom();
+      })();
+
+      // Expose for easy modification in console
+      window._randomFunFacts = { facts, showRandom, showFact };
+    })();
+  </script>
+</body>
+</html>
